@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather App</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #74ebd5, #acb6e5);
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            margin-top: 80px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        input {
+            padding: 10px;
+            width: 80%;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #result {
+            margin-top: 20px;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .loading {
+            color: green;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>🌤 Weather App</h2>
+
+        <input type="text" id="city" placeholder="Enter city name">
+        <br>
+        <button onclick="getWeather()">Search</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function getWeather() {
+
+            var city = document.getElementById("city").value.trim();
+
+            if (city === "") {
+                document.getElementById("result").innerHTML =
+                    "<p class='error'>Please enter a city name</p>";
+                return;
+            }
+
+            // 🔑 Put your API key here
+            var apiKey = "c4e592c61a0fd0f40edf41909ce14238";
+
+            var url = "https://api.openweathermap.org/data/2.5/weather?q="
+                      + city + "&appid=" + apiKey + "&units=metric";
+
+            // Show loading
+            document.getElementById("result").innerHTML =
+                "<p class='loading'>Loading...</p>";
+
+            try {
+                var response = await fetch(url);
+                var data = await response.json();
+
+                if (data.cod == "404") {
+                throw "City not found";
+                }
+                  if (data.cod == "401") {
+                 throw "Invalid API key";
+                }
+
+                // Extract data
+                var name = data.name;
+                var temp = data.main.temp;
+                var condition = data.weather[0].main;
+                var humidity = data.main.humidity;
+                var wind = data.wind.speed;
+
+                // Display
+                document.getElementById("result").innerHTML =
+                    "<h3>" + name + "</h3>" +
+                    "<p>🌡 Temperature: " + temp + " °C</p>" +
+                    "<p>🌥 Condition: " + condition + "</p>" +
+                    "<p>💧 Humidity: " + humidity + "%</p>" +
+                    "<p>🌬 Wind Speed: " + wind + " m/s</p>";
+
+                // Change background
+                if (condition === "Clear") {
+                    document.body.style.background =
+                        "linear-gradient(to right, #56ccf2, #2f80ed)";
+                } else if (condition === "Rain") {
+                    document.body.style.background =
+                        "linear-gradient(to right, #373b44, #4286f4)";
+                }
+
+            } catch (error) {
+              document.getElementById("result").innerHTML =
+            "<p class='error'>" + error + "</p>";
+            }                                       
+        }
+    </script>
+
+</body>
+</html>
